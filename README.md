@@ -1,44 +1,28 @@
-# shiro-limine
+# Shiro Limine
 
-Tema del bootloader Limine del escritorio Shiro (el que CachyOS instala por defecto). Forma parte de
-[shiro-theme](https://github.com/eusp/shiro-theme): `background.png` y `theme.conf` los genera
-`builders/limine.js` con los colores del tema activo, así que no conviene editarlos a mano.
+Tema visual para equipos que arrancan con Limine. [Shiro Theme](https://github.com/eusp/shiro-theme) genera el fondo y la paleta que se aplican al menú.
 
-Proyectos Shiro: [shiro-theme](https://github.com/eusp/shiro-theme) ·
-[shiro-ags](https://github.com/eusp/shiro-ags) ·
-[shiro-hyprland](https://github.com/eusp/shiro-hyprland) ·
-[shiro-sddm](https://github.com/eusp/shiro-sddm) ·
-[shiro-grub](https://github.com/eusp/shiro-grub) ·
-**shiro-limine**
+> Revisión del documento: **1** · Fecha: **2026-12-11** · Base de código: [`5c5bd99`](https://github.com/eusp/shiro-limine/commit/5c5bd9951f21590087f7fdae1df710d31e31c44a)
 
-## Instalación
+## Aplicar el tema
 
-El repo vive en `~/.config/shiro-limine` (lo clona `install.sh` de shiro-theme). Para aplicarlo:
+Confirma primero que Limine es el cargador que usa tu instalación y localiza su `limine.conf` activo. Para GRUB, consulta [Shiro GRUB](https://github.com/eusp/shiro-grub). Esta guía supone que Shiro Theme y Shiro Limine están instalados en `~/.config/shiro-theme` y `~/.config/shiro-limine`, respectivamente.
+
+Si tu configuración tiene un checksum registrado para Secure Boot, sigue antes el procedimiento de tu distribución. El generador se omite si encuentra `ENABLE_ENROLL_LIMINE_CONFIG=yes` en `/etc/default/limine`. La integridad depende del archivo que usa el binario EFI. Consulta la [guía de Secure Boot de CachyOS](https://wiki.cachyos.org/configuration/secure_boot_setup/) y el [manual de Limine](https://github.com/Limine-Bootloader/Limine/blob/v12.x/USAGE.md).
+
+Tras comprobar la ruta activa y respaldarla, ejecuta solo el generador de Limine desde un checkout de Shiro Theme que hayas revisado:
 
 ```bash
-sudo node ~/.config/shiro-theme/build-boot.js
+sudo node ~/.config/shiro-theme/builders/limine.js
 ```
 
-`build-boot.js` detecta el bootloader: con Limine, el builder
+## Qué modifica
 
-1. busca `limine.conf` en el ESP (`/boot`, `/efi`, `/boot/efi`; o la ruta de la variable `LIMINE_CONF`),
-2. copia el fondo a `<carpeta de limine.conf>/shiro-limine/background.png`,
-3. inserta `theme.conf` al principio de `limine.conf`, entre las marcas `# >>> shiro-limine` y
-   `# <<< shiro-limine`, y comenta con `# (shiro-limine)` las opciones de colores de la distro que
-   pisaría. Las entradas de arranque no se tocan.
+- Busca `limine.conf` en ubicaciones habituales de la partición de arranque, como `/boot`, `/efi` y `/boot/efi`. El generador admite `LIMINE_CONF` para indicar una ruta explícita.
+- Copia el fondo junto a la configuración, en `shiro-limine/background.png`.
+- Inserta o reemplaza el bloque marcado como `shiro-limine` y comenta las opciones visuales de la distribución que entran en conflicto.
+- Conserva `limine.conf.bak` antes de cada aplicación y `limine.conf.shiro-orig` antes de la primera.
 
-Es idempotente: al cambiar de tema se reemplaza el bloque. Respaldos junto a `limine.conf`:
-`limine.conf.bak` (antes de la última aplicación) y `limine.conf.shiro-orig` (el original de la distro).
-Para quitar el tema: `sudo cp limine.conf.shiro-orig limine.conf`.
+## Personalización y recuperación
 
-## Qué se puede personalizar
-
-Limine es más simple que GRUB: no permite ubicar el menú, ni imágenes de selección, ni iconos, ni
-fuentes TTF. El tema cambia el fondo, el texto de marca, los colores de ayuda y la paleta del menú
-(`term_palette`, `term_foreground`, etc.), con el fondo del menú transparente sobre el wallpaper.
-
-## Secure Boot
-
-Si `/etc/default/limine` tiene `ENABLE_ENROLL_LIMINE_CONFIG=yes`, el hash de `limine.conf` está
-grabado en el binario de Limine, y editarlo sin volver a enrolarlo deja el sistema sin arrancar. En
-ese caso el builder **no toca nada** y avisa.
+`background.png` y `theme.conf` son archivos generados desde la [paleta activa de Shiro Theme](https://github.com/eusp/shiro-theme/blob/main/manual/02-temas.md). El generador controla el fondo, el texto de marca y los colores del menú. Para retirarlo, compara la configuración activa con el respaldo y preserva cualquier entrada de arranque o ajuste agregado después. Si el archivo está protegido con un checksum, sigue el procedimiento de tu distribución para guardar una configuración válida antes de reiniciar.
